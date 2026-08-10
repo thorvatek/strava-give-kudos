@@ -4,6 +4,7 @@
 //               to newly loaded activities with a 1-second delay.
 // @match        https://www.strava.com/dashboard
 // @match        https://www.strava.com/dashboard/*
+// @match        https://www.strava.com/dashboard?*
 // @version      0.3
 // @grant        none
 // ==/UserScript==
