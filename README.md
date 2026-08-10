@@ -159,23 +159,23 @@ Instead, it continuously performs this process:
 
 ```text
         ┌──────────────────┐
-        │ Find kudos buttons│
+        │Find kudos buttons│
         └────────┬─────────┘
                  │
                  ▼
         ┌──────────────────┐
-        │ Button available?│
-        └───────┬─────┬────┘
-                │Yes  │No
-                ▼     ▼
+        │Button available? │
+        └───────┬───────┬──┘
+                │Yes    │No
+                ▼       ▼
           ┌─────────┐ ┌──────────────┐
-          │Click    │ │Scroll down   │
-          │button   │ └──────┬───────┘
+          │ Click   │ │ Scroll down  │
+          │ button  │ └──────┬───────┘
           └────┬────┘        │
                │             ▼
                │       ┌─────────────┐
-               │       │Wait for     │
-               │       │new content  │
+               │       │ Wait for    │
+               │       │ new content │
                │       └──────┬──────┘
                │              │
                └───────┬──────┘
