@@ -4,7 +4,6 @@
 //               to newly loaded activities with a 1-second delay.
 // @match        https://www.strava.com/dashboard
 // @match        https://www.strava.com/dashboard/*
-// @match        https://www.strava.com/dashboard?*
 // @version      0.3
 // @grant        none
 // ==/UserScript==
@@ -13,22 +12,11 @@
     'use strict';
 
     const DELAY_MS = 1000;
-
-    // How far to scroll when looking for more activities.
     const SCROLL_STEP = Math.max(500, Math.floor(window.innerHeight * 0.8));
-
-    // Time to wait after scrolling for Strava to load more content.
     const LOAD_WAIT_MS = 1500;
-
-    // Maximum number of consecutive scrolls that produce no new activities
-    // before we assume we've reached the end of the feed.
     const MAX_EMPTY_SCROLLS = 4;
 
     let running = false;
-
-    // Keep track of buttons we have already attempted.
-    // WeakSet is ideal because it does not prevent removed DOM elements
-    // from being garbage-collected.
     const processedButtons = new WeakSet();
 
     // -------------------------------------------------------------------------
@@ -46,17 +34,14 @@
         ].filter(button => {
             const title = (button.getAttribute('title') || '').trim();
 
-            // Ignore "View all kudos".
             if (title === 'View all kudos') {
                 return false;
             }
 
-            // Ignore buttons that cannot currently be clicked.
             if (button.disabled) {
                 return false;
             }
 
-            // Ignore buttons already processed by this script.
             if (processedButtons.has(button)) {
                 return false;
             }
@@ -72,7 +57,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // UI
+    // Give Kudos button
     // -------------------------------------------------------------------------
 
     function createControl() {
@@ -80,23 +65,82 @@
 
         button.className = 'gjAutoKudos';
         button.type = 'button';
-        button.textContent = 'Give Kudos';
         button.title = 'Give kudos through the entire feed';
 
+        // Thumbs-up icon + text.
+        button.innerHTML = `
+            <span class="gjAutoKudosIcon" aria-hidden="true">👍</span>
+            <span class="gjAutoKudosText">Give Kudos</span>
+        `;
+
+        // Match the size/appearance of Strava's "Give a Gift" button.
         Object.assign(button.style, {
-            marginLeft: '10px',
-            cursor: 'pointer'
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '7px',
+
+            height: '44px',
+            minHeight: '44px',
+
+            padding: '0 16px',
+
+            boxSizing: 'border-box',
+
+            border: '1px solid #fc4c02',
+            borderRadius: '4px',
+
+            background: '#ffffff',
+            color: '#fc4c02',
+
+            fontFamily: 'inherit',
+            fontSize: '14px',
+            fontWeight: '600',
+            lineHeight: '1',
+
+            whiteSpace: 'nowrap',
+
+            cursor: 'pointer',
+
+            transition: 'background-color 120ms ease, color 120ms ease, opacity 120ms ease',
+
+            marginLeft: '8px'
+        });
+
+        // Hover effect.
+        button.addEventListener('mouseenter', () => {
+            if (!button.disabled) {
+                button.style.background = '#fff4ef';
+            }
+        });
+
+        button.addEventListener('mouseleave', () => {
+            if (!button.disabled) {
+                button.style.background = '#ffffff';
+            }
         });
 
         return button;
     }
 
     function updateControl(button, text, disabled = false) {
-        button.textContent = text;
+        const textElement = button.querySelector('.gjAutoKudosText');
+
+        if (textElement) {
+            textElement.textContent = text;
+        }
+
         button.title = text;
         button.disabled = disabled;
-        button.style.opacity = disabled ? '0.5' : '1';
+
+        button.style.opacity = disabled ? '0.55' : '1';
         button.style.pointerEvents = disabled ? 'none' : 'auto';
+        button.style.cursor = disabled ? 'default' : 'pointer';
+
+        if (!disabled) {
+            button.style.background = '#ffffff';
+            button.style.color = '#fc4c02';
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -133,12 +177,16 @@
         let emptyScrolls = 0;
 
         try {
-            updateControl(control, 'Starting...', true);
+            updateControl(
+                control,
+                'Starting...',
+                true
+            );
 
             while (true) {
 
                 // -------------------------------------------------------------
-                // First priority: process any currently available buttons.
+                // Find currently available kudos buttons.
                 // -------------------------------------------------------------
 
                 const buttons = getKudoButtons();
@@ -148,14 +196,11 @@
 
                     for (const button of buttons) {
 
-                        // Make sure it still exists and is clickable.
                         if (!document.contains(button) || button.disabled) {
                             processedButtons.add(button);
                             continue;
                         }
 
-                        // Mark before clicking so the same element cannot
-                        // accidentally be processed twice.
                         processedButtons.add(button);
 
                         button.click();
@@ -167,24 +212,21 @@
                             true
                         );
 
-                        // Required 1-second delay.
+                        // Keep the 1-second delay.
                         await sleep(DELAY_MS);
                     }
 
-                    // Scan again immediately. Newly loaded/dynamic buttons
-                    // may already be available.
+                    // Scan again for dynamically inserted activities.
                     continue;
                 }
 
                 // -------------------------------------------------------------
-                // No currently available buttons.
-                //
-                // Scroll down and give Strava time to load more activities.
+                // Nothing available — scroll for more activities.
                 // -------------------------------------------------------------
 
                 updateControl(
                     control,
-                    `Looking for more... (${kudosGiven} given)`,
+                    `Looking for more... (${kudosGiven})`,
                     true
                 );
 
@@ -197,8 +239,6 @@
 
                 emptyScrolls++;
 
-                // If several scroll attempts produce no new activities,
-                // consider the feed exhausted.
                 if (emptyScrolls >= MAX_EMPTY_SCROLLS) {
                     break;
                 }
@@ -213,25 +253,27 @@
                 `${kudosGiven} Kudos Given`
             );
 
-            // Leave the page at the bottom of the feed.
-            // Change to window.scrollTo({ top: 0 }) if you prefer returning
-            // to the top automatically.
-
             await sleep(2500);
 
-            updateControl(control, 'Give Kudos');
+            updateControl(
+                control,
+                'Give Kudos'
+            );
 
         } catch (error) {
             console.error('[Strava Kudos]', error);
 
             updateControl(
                 control,
-                `Error (${kudosGiven} given)`
+                `Error (${kudosGiven})`
             );
 
             await sleep(3000);
 
-            updateControl(control, 'Give Kudos');
+            updateControl(
+                control,
+                'Give Kudos'
+            );
 
         } finally {
             running = false;
@@ -243,7 +285,6 @@
     // -------------------------------------------------------------------------
 
     function init() {
-        // Don't create the control twice.
         if (document.querySelector('.gjAutoKudos')) {
             return;
         }
@@ -275,4 +316,5 @@
     } else {
         init();
     }
+
 })();
