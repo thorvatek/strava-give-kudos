@@ -1,12 +1,11 @@
 // ==UserScript==
-// @name         Strava :: Give Kudos v0.3
-// @description  Automatically scroll through the Strava feed and give kudos
-//               to newly loaded activities with a 1-second delay.
-// @match        https://www.strava.com/dashboard
-// @match        https://www.strava.com/dashboard/*
-// @match        https://www.strava.com/dashboard?*
-// @version      0.3
+// @name         Strava :: Give Kudos
+// @namespace    https://www.strava.com/
+// @version      2.0
+// @description  Give kudos to all visible activities sequentially
+// @match        https://www.strava.com/dashboard*
 // @grant        none
+// @run-at       document-idle
 // ==/UserScript==
 
 (function () {
