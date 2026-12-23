@@ -1,4 +1,4 @@
-# Strava :: Give Kudos
+# Strava Give Kudos
 
 A simple Tampermonkey userscript that automatically gives kudos to all visible Strava activities that haven't received kudos yet.
 
