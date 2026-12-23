@@ -1,11 +1,10 @@
 // ==UserScript==
-// @name         Strava :: Give Kudos
+// @name         Strava Give Kudos
 // @namespace    https://www.strava.com/
-// @version      2.0
+// @version      2026-12-12
 // @description  Give kudos to all visible activities sequentially
 // @match        https://www.strava.com/dashboard*
 // @grant        none
-// @run-at       document-idle
 // ==/UserScript==
 
 (function () {
@@ -17,7 +16,7 @@
     const sleep = ms =>
         new Promise(resolve => setTimeout(resolve, ms));
 
-    // F>loating button
+    // Floating button
     function createButton() {
         if (document.getElementById(BUTTON_ID)) return;
 
@@ -46,7 +45,7 @@
         document.body.appendChild(button);
     }
 
-    // Find activities that haven't received kudos
+    // Find activities without received kudos
     function getKudosButtons() {
         return Array.from(
             document.querySelectorAll(
